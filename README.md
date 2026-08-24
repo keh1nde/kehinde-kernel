@@ -149,7 +149,7 @@ Initialization order in `kernel_main` is load-bearing: paging comes up first (wh
 I've written at length everything that went into this project. This includes design, implementation, hitches, and more. Note that the writeup only covers details and features that originated prior to v1.0.0
 
 <!-- TODO: replace with the actual writeup link once it's published. -->
-[View the writeup here](https://cuny907-my.sharepoint.com/:b:/g/personal/kehinde_adeoso77_login_cuny_edu/IQDQ8UB1CopFS7LEZFEokoCJAd-rrPZ4r6--N73vv5tU2Xw?e=tpBXf2)
+[View the writeup here](/docs/kehinde-kernel-writeup.pdf)
 
 
 ## References
