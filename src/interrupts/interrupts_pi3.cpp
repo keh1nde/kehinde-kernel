@@ -38,6 +38,7 @@
 
 #include <stdint.h>
 
+#include "panic.h"
 #include "uart.h"
 #include "timer.h"
 
@@ -79,55 +80,26 @@ extern "C" void handle_synchronous_interrupts() {
 	asm volatile("mrs %0, FAR_EL1" : "=r"(far));
 	asm volatile("mrs %0, ELR_EL1" : "=r"(elr));
 
-	// Decode ESR_EL1: EC = exception class (bits [31:26]),
-	// ISS = instruction-specific syndrome, DFSC = data-fault status code.
+	// EC = exception class (bits [31:26] of ESR_EL1). The full ESR, FAR and
+	// ELR are reported by panic_exception for the test harness to decode.
 	uint64_t ec = (esr >> 26) & 0x3F;
-	uint64_t iss = esr & 0x1FFFFFF;
-	uint64_t dfsc = iss & 0x3F;
 
 	switch (ec) {
 		case 0x20:
-			uart_puts("Instruction Abort from a lower EL.");
-			uart_puts("FAR_EL1: ");
-			uart_put_hex(far);
-			uart_puts("\nDFSC: ");
-			uart_put_hex(dfsc);
-			while (true) {}
+			panic_exception("Instruction Abort from a lower EL", esr, far, elr);
 		case 0x21:
-			uart_puts("Instruction Abort from the same EL.\n");
-			uart_puts("There is likely no VA to PA mapping, or you did it wrong.\n");
-			uart_puts("FAR_EL1: ");
-			uart_put_hex(far);
-			uart_puts("\nDFSC: ");
-			uart_put_hex(dfsc);
-			uart_put_hex(far);
-			while (true) {}
+			panic_exception("Instruction Abort from the same EL (likely no VA to PA mapping)", esr, far, elr);
 		case 0x24:
-			uart_puts("Data Abort from a lower EL \n");
-			uart_puts("FAR_EL1: ");
-			uart_put_hex(far);
-			uart_puts("\nDFSC: ");
-			uart_put_hex(dfsc);
-			uart_put_hex(far);
-			while (true) {}
+			panic_exception("Data Abort from a lower EL", esr, far, elr);
 		case 0x25:
-			uart_puts("Data Abort from the same EL \n");
-			uart_puts("Kernel did a load/store to an unmapped or wrong-perm VA.\n");
-			uart_puts("FAR_EL1: ");
-			uart_put_hex(far);
-			uart_puts("\nDFSC: ");
-			uart_put_hex(dfsc);
-			while (true) {}
+			panic_exception("Data Abort from the same EL (load/store to an unmapped or wrong-permission VA)", esr, far, elr);
 		case 0x0E:
-			uart_puts("Illegal execution state \n");
-			uart_puts("FAR_EL1: ");
-			uart_put_hex(far);
-			uart_puts("\nDFSC: ");
-			uart_put_hex(dfsc);
-			while (true) {}
+			panic_exception("Illegal execution state", esr, far, elr);
 		case 0x15:
-			uart_puts("SVC from AArch64: System call. \n");
-
+			uart_puts("SVC from AArch64: system call.\r\n");
+			break;
+		default:
+			panic_exception("Unhandled synchronous exception", esr, far, elr);
 	}
 }
 

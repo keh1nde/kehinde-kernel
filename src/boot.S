@@ -12,6 +12,8 @@
 //      HCR_EL2 (AArch64 at EL1).
 //   3. ERET to EL1 with DAIF masked, SP_EL1 initialized to 0x80000
 //      (stack grows down).
+//      At `el1_entry`, first call `warm_reset_state` (warm_reset.S) to put
+//      the MMU, caches, TLB and timer in a known state.
 //   4. Zero `[__bss_start, __bss_end)` 16 bytes at a time.
 //   5. Install `vector_table` into VBAR_EL1.
 //   6. Unmask IRQs (DAIFClr #2 — clears I-bit only; F/A/D remain masked).
@@ -84,11 +86,11 @@ level_init:
     eret
 
 el1_entry:
-    // Disable the MMU to avoid premature address translation.
-    mrs x0, SCTLR_EL1
-    bic x0, x0, #1
-    msr SCTLR_EL1, x0
-    isb
+    // Return the CPU to a known quiet state (see warm_reset.S): MMU and
+    // caches off and invalidated, TLB flushed, timer stopped. This also
+    // disables the MMU to avoid premature address translation. It makes a
+    // warm restart behave like a cold boot.
+    bl      warm_reset_state
 
     // SP_EL1 grows downward from 0x80000 (where the kernel was loaded).
     ldr     x1, =_start

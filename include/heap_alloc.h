@@ -70,10 +70,10 @@ void kheap_init();
 void* kmalloc(uint64_t size);
 
 /**
- * @brief Print @p msg over UART and halt the CPU in a `wfe` loop.
+ * @brief Report @p msg and the caller's address over UART, then halt the CPU.
  *
  * Used as the fatal-error path for unrecoverable conditions (OOM, heap
- * cap exceeded). Does not return.
+ * cap exceeded). Output format is described in panic.h. Does not return.
  *
  * @param msg Null-terminated message to emit before halting.
  */

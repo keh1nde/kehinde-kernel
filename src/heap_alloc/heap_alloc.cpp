@@ -20,6 +20,7 @@
  */
 
 #include "heap_alloc.h"
+#include "panic.h"
 
 void kheap_init() {
 	bump_ptr = HEAP_BASE;
@@ -51,6 +52,5 @@ void *kmalloc(const uint64_t size) {
 }
 
 [[noreturn]] void panic(const char* msg) {
-	uart_puts(msg);
-	for (;;) asm volatile("wfe");
+	panic_software(msg, reinterpret_cast<uint64_t>(__builtin_return_address(0)));
 }

@@ -185,6 +185,11 @@ static void cmd_help() {
     uart_puts("  uptime                 print the uptime of the kernel\r\n");
     uart_puts("  shutdown               halt the system\r\n");
     uart_puts("  help                   show this message\r\n");
+#ifdef TEST_MODE
+    uart_puts("  panic                  cause the system to panic \r\n");
+    uart_puts("  crash_data             cause the system to throw a data abort\r\n");
+    uart_puts("  crash_inst             cause the system to jump to a bad address\r\n");
+#endif
 }
 
 /** @brief `clear` — emit the ANSI "erase screen + cursor home" sequence. */
@@ -315,6 +320,20 @@ static void cmd_timer() {
     uart_puts("\n");
 }
 
+#ifdef TEST_MODE
+static void cmd_crash_data() {
+    *(volatile uint64_t*)0x0A00000100000000ULL = 1;
+}
+
+static void cmd_crash_inst() {
+    ((void (*)())0x0A00000100000000ULL)();
+}
+
+static void cmd_crash_panic() {
+
+}
+#endif
+
 // ====== Shell entry point ======
 
 void shell_run() {
@@ -346,6 +365,11 @@ void shell_run() {
         else if (seq(argv[0], "kernel"))   print_banner();
         else if (seq(argv[0], "shutdown")) cmd_shutdown();
         else if (seq(argv[0], "uptime")) cmd_timer();
+#ifdef TEST_MODE
+        else if (seq(argv[0], "crash_data")) cmd_crash_data();
+        else if (seq(argv[0], "crash_inst")) cmd_crash_inst();
+        else if (seq(argv[0], "crash_inst")) cmd_crash_inst();
+#endif
         else {
             uart_puts(argv[0]);
             uart_puts(": command not found\r\n");

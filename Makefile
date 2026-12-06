@@ -19,14 +19,22 @@ OBJCOPY  = aarch64-elf-objcopy
 BOARD ?= PI3b
 
 ifeq ($(BOARD), PI3b)
-	COMMON_FLAGS = -mcpu=cortex-a53 -ffreestanding -nostdlib -Wall
+	COMMON_FLAGS = -mcpu=cortex-a53 -ffreestanding -nostdlib -Wall -g
 else ifeq ($(BOARD), PI5)
-	COMMON_FLAGS = -mcpu=cortex-a76 -ffreestanding -nostdlib -Wall
+	COMMON_FLAGS = -mcpu=cortex-a76 -ffreestanding -nostdlib -Wall -g
 endif
 
 ASFLAGS  = $(COMMON_FLAGS) -DBOARD_$(BOARD)
 CXXFLAGS = $(COMMON_FLAGS) -fno-exceptions -fno-rtti -DBOARD_$(BOARD)
 LDFLAGS  = -nostdlib
+
+# TEST_MODE=1 enables machine-parsable test markers (e.g. [PANIC BEGIN/END]).
+# Run `make clean` when changing it; objects are not rebuilt on a flag change.
+TEST_MODE ?= 0
+ifeq ($(TEST_MODE), 1)
+	ASFLAGS  += -DTEST_MODE
+	CXXFLAGS += -DTEST_MODE
+endif
 
 # Per-board settings. BOARD_TAG is the lowercase suffix used to select
 # board-specific source files (e.g. src/uart/uart_$(BOARD_TAG).cpp).
